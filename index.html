@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Senarai Syarikat Tambahan</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.0em;
+            margin-bottom: 10px;
+        }
+        
+        .filter-section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .filter-group {
+            margin-bottom: 15px;
+        }
+        
+        .filter-section label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .filter-section select,
+        .filter-section input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #667eea;
+            border-radius: 5px;
+            font-size: 1em;
+            background-color: white;
+        }
+        
+        .filter-section select:hover,
+        .filter-section input:focus {
+            border-color: #764ba2;
+        }
+        
+        .filter-section input:focus {
+            outline: none;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            font-size: 0.85em;
+        }
+        
+        thead {
+            background: #667eea;
+            color: white;
+        }
+        
+        th {
+            padding: 10px 8px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+        
+        td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #eee;
+            word-break: break-word;
+        }
+        
+        tbody tr {
+            transition: background-color 0.3s;
+        }
+        
+        tbody tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .company-name {
+            font-weight: 600;
+            color: #667eea;
+        }
+        
+        .email-link {
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        .email-link:hover {
+            text-decoration: underline;
+        }
+        
+        .results-count {
+            color: white;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+        
+        .no-results {
+            text-align: center;
+            color: #333;
+            padding: 40px;
+            background: white;
+            border-radius: 10px;
+            font-size: 1.2em;
+        }
+        
+        @media (max-width: 768px) {
+            table {
+                font-size: 0.8em;
+            }
+            
+            th, td {
+                padding: 8px 6px;
+            }
+            
+            .header h1 {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Senarai Syarikat Tambahan</h1>
+            <p>Data dari Tambahan.docx</p>
+        </div>
+        
+        <div class="filter-section">
+            <div class="filter-group">
+                <label for="stateFilter">Pilih Negeri:</label>
+                <select id="stateFilter">
+                    <option value="">-- Semua Negeri --</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label for="searchFilter">Cari Nama Syarikat:</label>
+                <input type="text" id="searchFilter" placeholder="Masukkan nama syarikat..." autocomplete="off">
+            </div>
+        </div>
+        
+        <div class="results-count" id="resultsCount"></div>
+        
+        <div id="tableContainer"></div>
+    </div>
+    
+    <script>
+        // Data syarikat gabungan 
+        const companies = [
+             
+             // Data Kuala Lumpur
+            { name: "BANDWORK GPS SOLUTIONS SDN BHD", state: "Kuala Lumpur", phone: "03-74941229", email: "esyarwa@gmail.com", address: "No. 9-11, Menara K1, Lorong 3/137C, Old Klang Road, 58200 Kuala Lumpur" },
+            { name: "CAD FOCUS SDN BHD", state: "Kuala Lumpur", phone: "03-92216918", email: "sukycadfocus@gmail.com", address: "Suite D-5-16, Level 5, Vivo Block D Southgate Commercial Centre Jalan Dua, Off, Jalan Chan Sow Lin, 55200 Kuala Lumpur" },
+            { name: "RD-PALMER TECHNOLOGY (M) SDN BHD", state: "Kuala Lumpur", phone: "03-62502071", email: "be-lim@rd-palmer.com.my", address: "63, Jalan Seri Utara 1, Sri Utara Kipark, 68100 Kuala Lumpur" },
+            { name: "TOP SYSTEMS SDN BHD", state: "Kuala Lumpur", phone: "03-79821511", email: "enquiry@topsystems.com.my", address: "22-1, Jalan Indrahana 1, Off, Jalan Kuchai Lama, Taman Indrahana, 58100 Kuala Lumpur" },
+            { name: "GEODATA SYSTEMS SDN. BHD.", state: "Kuala Lumpur", phone: "03-2857 4576", email: "serv@geodat.com.my", address: "No. 20-2, Jalan Tun Sambanthan 3, Brickfields, 50470 Kuala Lumpur" },
+            { name: "JABATAN UKUR DAN PEMETAAN MALAYSIA (JUPEM)", state: "Kuala Lumpur", phone: "03-2617 0897", email: "webmas@jupem.gov.my", address: "Wisma JUPEM, Jalan Sultan Yahya Petra, 50578 Kuala Lumpur" },
+            { name: "MALAYSIAN REMOTE SENSING AGENCY (MRSA)", state: "Kuala Lumpur", phone: "03-8312 5000", email: "info@mrsa.gov.my", address: "No. 13, Jalan Tun Ismail, 50480 Kuala Lumpur" },
+            { name: "AMANAHBERJASA GEOMATIQUE", state: "Kuala Lumpur", phone: "03-227 45108", email: "hamdan@ljt.org.my", address: "9-1, Persiaran Syed Putra 3, Taman Persiaran Desa, 50460 Kuala Lumpur" },
+            { name: "JURUKUR PERINTIS SDN BHD", state: "Kuala Lumpur", phone: "03-6272 2711", email: "jprssb@yahoo.com", address: "1-2-1, Jalan Medan Putra 3, Medan Putra Business Centre, Bandar Sri Menjalara, 52200 Kuala Lumpur" },
+            { name: "JURUKUR KEMUNCAK", state: "Kuala Lumpur", phone: "03-62778955", email: "kemuncak81@gmail.com", address: "2-3A1, Jalan Desa 1/3, Desa Aman Puri, 52100 Kuala Lumpur" },
+            { name: "JURUKUR EXPRESS SDN BHD", state: "Kuala Lumpur", phone: "03-9282 2395", email: "limfong812@gmail.com", address: "32, Jalan Belangkas 2, Kampung Pandan, 55100 Kuala Lumpur" },
+            { name: "SYARIKAT JURUKUR KONSULTANT", state: "Kuala Lumpur", phone: "03-7724 2600", email: "sjkkl2003@yahoo.com", address: "No.143-B, Jln Aminuddin Baki, Taman Tun Dr Ismail, 60000 Kuala Lumpur" },
+            { name: "UKUR PERDANA", state: "Kuala Lumpur", phone: "03-8600 3828", email: "mcteh9@gmail.com", address: "Menara UP, SUITE 19-01, No.60, Jalan Puchong, 58200 Kuala Lumpur" },
+            { name: "JURUKUR TEMPATAN", state: "Kuala Lumpur", phone: "03-9057 7833", email: "jtsbkl@yahoo.com", address: "25-2A, Jalan 10/125d, Taman Desa Petaling, 57100 Kuala Lumpur" },
+            { name: "JURUKUR RAHMAN", state: "Kuala Lumpur", phone: "03-4107 1725", email: "jurukur_rahman@yahoo.com", address: "2732, Jalan Permata 4, Taman Permata, 53300 Kuala Lumpur" },
+            { name: "SETIA GEOSOLUTIONS SDN BHD", state: "Kuala Lumpur", phone: "03-4144 2344", email: "syednasirtahir@gmail.com", address: "L11-21, Wangsa 118, Jalan Wangsa Delima, Wangsa Maju, 53300 Kuala Lumpur" },
+            { name: "JALAL JOHARI CONSULTANTS SDN BHD", state: "Kuala Lumpur", phone: "03-2701 7761", email: "jjay2u@gmail.com", address: "C-5-2, Block C Melawati Corporate Center, Jln Bandar Melawati, Taman Melawati, 53100 Kuala Lumpur" },
+            { name: "SYARIKAT MAHYUDDIN & SIEW SDN BHD", state: "Kuala Lumpur", phone: "03-9283 1988", email: "oxmarch61@yahoo.com", address: "79A, Jalan 1/91, Taman Shamelin Perkasa, 56100 Kuala Lumpur" },
+            { name: "JURUKUR MUTIARA", state: "Kuala Lumpur", phone: "03-4256 0834", email: "mmohaizi@gmail.com", address: "1, Jln Jelatek, Taman Keramat Permai, 54200 Kuala Lumpur" },
+            { name: "UKUR DIMENSI", state: "Kuala Lumpur", phone: "03-9057 9330", email: "zamohas@gmail.com", address: "No. 73 & 75, 2nd Floor, Jalan Radin Tengah, Bandar Baru Seri Petaling, 57000 Kuala Lumpur" },
+            { name: "JURUKUR MURNI", state: "Kuala Lumpur", phone: "03-8994 0099", email: "kimporhng@gmail.com", address: "No.105 149J, 1, Jalan 2/149d, Bandar Baru Sri Petaling, 57000 Kuala Lumpur" },
+            { name: "GEORUNDING SURVEY SERVICES", state: "Kuala Lumpur", phone: "03-9100 3933", email: "gstrata_ss@yahoo.com", address: "A-3A-7, (4Th Floor), Block A, Megan Phoenix, Km 10, Jln Cheras, 56000 Kuala Lumpur" },
+            { name: "STUDIOUKUR GEOMATICS SDN BHD", state: "Kuala Lumpur", phone: "03-9058 2318", email: "ngseeeng@gmail.com", address: "23-3, Jalan Radin Anum, Bandar Baru Sri Petaling, 57000 Kuala Lumpur" },
+            { name: "JURUKUR IKHTIAR", state: "Kuala Lumpur", phone: "03-9171 5700", email: "wrahman2000yh@yahoo.com", address: "No 87-2, Tingkat 2, Amber Business Plaza, Jalan Jelawat 1, Cheras, 56100 Kuala Lumpur" },
+            { name: "ABDULLAH TAHA SURVEYORS SDN BHD", state: "Kuala Lumpur", phone: "03-4143 8805", email: "kahar.atr@gmail.com", address: "2nd Floor, 11-2, Jalan Wangsa Setia 1, Wangsa Melawati, 53300 Kuala Lumpur" },
+            { name: "SYARIKAT JURUKUR RAYA", state: "Kuala Lumpur", phone: "03-9101 8452", email: "nghongyuen@gmail.com", address: "8-1, Jalan Damai Perdana 1/8c, Bandar Damai Perdana, 56100 Kuala Lumpur" },
+            { name: "ALAM UKUR CONSULTANT SDN BHD", state: "Kuala Lumpur", phone: "03 4266 5620", email: "yahya.yunos@gmail.com", address: "IB Tower, Level 33, 8, Lrg Binjai, 50450 Kuala Lumpur" },
+            { name: "JURUKUR GEOMAP TECHNOLOGIES", state: "Kuala Lumpur", phone: "03-9055 4949", email: "wkseek@yahoo.com", address: "No. 9-2 2nd. Floor Jalan Radin Bagus 3 Bandar Baru, Bandar Baru Sri Petaling, 57000 Kuala Lumpur" },
+            { name: "IBR UKUR CONSULTANT", state: "Kuala Lumpur", phone: "03-4260 1524", email: "ibrukurconsultant@gmail.com", address: "Suite A-2-9 Setiawangsa Business Suites, Jalan Setiawangsa 11, Taman Setiawangsa, 54200 Kuala Lumpur" },
+            { name: "ENVIRO LAND SERVICES", state: "Kuala Lumpur", phone: "03-6252 5188", email: "kmyip71@gmail.com", address: "27, Jalan 7/40, Taman Pusat Kepong, 52000 Kuala Lumpur" },
+            { name: "PRISMATIC SURVEY CONSULTANTS", state: "Kuala Lumpur", phone: "03-4149 7471", email: "prismaticsurvey@gmail.com", address: "NO 5-3, BLOK, 3D, Jalan Wangsa Delima 10, Wangsa Maju, 53300 Kuala Lumpur" },
+            { name: "IGS CONSULTANT", state: "Kuala Lumpur", phone: "03-4107 6905", email: "abdullah@igssurveys.com", address: "269, Jalan Bandar 12, Taman Melawati, 53100 Kuala Lumpur" },
+            { name: "JURUKUR CENTURY", state: "Kuala Lumpur", phone: "03-9132 5352", email: "jurukur_century@yahoo.com", address: "Cheras Business Centre, No. 30-5-2, Block D, Jalan 2/101c, 5th Mile Off Jalan Cheras, 56100 Kuala Lumpur" },
+            { name: "BUMI-SAMUDERA SURVEY CONSULTANT", state: "Kuala Lumpur", phone: "03-4101 2034", email: "bumisamuderasurvey@gmail.com", address: "No. 3, Jalan H3, Taman Melawati, 53100 Kuala Lumpur" },
+            { name: "JURUKUR PARAMOUNT", state: "Kuala Lumpur", phone: "03-7729 3664", email: "Jurukurparamount@gmail.com", address: "8a, Lorong Rahim Kajai 14, Taman Tun Dr Ismail, 60000 Kuala Lumpur" },
+            { name: "INTEGRATED GEOSPATIAL AND SURVEY SDN BHD", state: "Kuala Lumpur", phone: "03-4131 7870", email: "igssb.management@gmail.com", address: "No 6-2, Jalan Wangsa Delima 11, Wangsa Maju, 53300 Kuala Lumpur" },
+            { name: "JURUKUR MENTARI", state: "Kuala Lumpur", phone: "03-4032 2189", email: "cysim@ljt.org.my", address: "20A, Jalan 7/23e, Taman Danau Kota, 53300 Kuala Lumpur" },
+            
+            // Data Selangor
+            { name: "GEOMETRA SURVEYS SDN BHD", state: "Selangor", phone: "03-80686188", email: "hjnordin@geosurveys.com.my", address: "2-32, Jalan Puteri 4/8, Bandar Puteri, 47100 Puchong" },
+            { name: "JURUKUR NIK HISHAM & TUNG SDN BHD", state: "Selangor", phone: "03-56335629", email: "jnhtkl@gmail.com", address: "603 & 603A, Mentari Business Park, Block A, Jalan PJS 8/5, Dataran Mentari, 46150 Petaling Jaya" },
+            { name: "JURUKUR BUMI RAYA", state: "Selangor", phone: "03-77280335", email: "ngahsang.bumiraya@gmail.com", address: "117A, Jalan SS 21/37, Damansara Utama, 47400 Petaling Jaya" },
+            { name: "JURUKUR UTAMA", state: "Selangor", phone: "03-77285708", email: "juutamafyt@gmail.com", address: "3-8, 3rd Floor, The Place, No. 1, Jalan PJU 8/5G, Bandar Damansara Perdana, 47820 Petaling Jaya" },
+            { name: "UKUR KHIDMAT", state: "Selangor", phone: "03-33231698", email: "uk_land@hotmail.com", address: "Tingkat 1, 9, Lorong Selampit 18a, Taman Desa Utama, 41200 Klang" },
+            { name: "SABAR UKUR CONSULTANTS SDN BHD", state: "Selangor", phone: "03-51921420", email: "sabarukur.sdnbhd@gmail.com", address: "8A, Tingkat 1, Jalan Labu 28/23, Taman Alam Megah, 40400 Shah Alam" },
+            { name: "SR SURVEY CONSULTANT", state: "Selangor", phone: "03-78450095", email: "srsurvey85@gmail.com", address: "No. 41-2, Jalan Matahari ZU5/Z, Bandar Pinggiran Subang, 40170 Shah Alam" },
+            { name: "JURUKUR EL-NUSA", state: "Selangor", phone: "03-61870868", email: "kok.fookseng@gmail.com", address: "14A, Jalan SG 1/5, Taman Sri Gombak, 68100 Batu Caves" },
+            { name: "JURUKUR PERPADUAN", state: "Selangor", phone: "03-79556628", email: "kohjakboon@gmail.com", address: "12, Jalan 17/1, Sekyen 17, 46400 Petaling Jaya" },
+            { name: "JURUKUR BERJAYA", state: "Selangor", phone: "03-33442317", email: "jurukurberjaya@yahoo.com", address: "196, Jalan Sentosa 53, Taman Bunga Melor, 41050 Klang" },
+            { name: "JURUKUR TEGUH SDN BHD", state: "Selangor", phone: "03-61876687", email: "jurukurteguhselangor@gmail.com", address: "133, Jln SBC 1, Taman Sri Batu Caves, 68100 Batu Caves" },
+            { name: "JURUKUR SEJATI", state: "Selangor", phone: "03-33412432", email: "jurukursejati@gmail.com", address: "Jalan Nanas, Kawasan 18, 41300 Klang" },
+            { name: "ATECH PERUNDING UKUR", state: "Selangor", phone: "03-89263800", email: "atechperundingukur@gmail.com", address: "No. 75A, Jalan 8/1, Seksyen 8, 43650 Bandar Baru Bangi" },
+            { name: "UKUR TEKUN SDN BHD", state: "Selangor", phone: "03-61579988", email: "tlteoh@put.com.my", address: "20-2, Jalan PJU 5/15, Dataran Sunway, Kota Damansara, 47810 Petaling Jaya" },
+            { name: "JURUKUR HASHIM-SERANTAU", state: "Selangor", phone: "03-55122830", email: "jurukur@serantau.my", address: "8A, Jalan Selendang 10/10, Seksyen 10, 40100 Shah Alam" },
+            { name: "SAUJANA UKUR", state: "Selangor", phone: "03-80231968", email: "suanimm@gmail.com", address: "No. 36, Jalan USJ 1/1c, Regalia Business Centre, 47620 Subang Jaya" },
+            { name: "JURUKUR ISMAIL TALIB", state: "Selangor", phone: "03-60923286", email: "jurukurismail@gmail.com", address: "No. 13, Jalan Seri Pagi 1, Pusat Perdagangan Seri Pagi, 48000 Rawang" },
+            { name: "JURUKUR PUTRA", state: "Selangor", phone: "03-41081696", email: "jurukurputra@gmail.com", address: "32-1B, Jalan UP 1/5, Taman Ukay Perdana, 68000 Ampang" },
+            { name: "JURUKUR WARISAN SDN BHD", state: "Selangor", phone: "03-80705703", email: "jwarisan@gmail.com", address: "15A, Jalan BK 5a/2, Bandar Kinrara, 47100 Puchong" },
+            { name: "KEMAS CSJJ SURVEY SDN BHD", state: "Selangor", phone: "03-42706112", email: "ukurkemas@gmail.com", address: "1B, Tingkat 2, Jln Wawasan 4/3, Bandar Baru Ampang, 68000 Ampang Jaya" },
+            { name: "JURUKUR GV-TEC SDN BHD", state: "Selangor", phone: "03-90807977", email: "gvtec10@gmail.com", address: "11-1a, Jalan Orkid 6, Taman Orkid, 43200 Cheras" },
+            { name: "JURUKUR IMPIAN", state: "Selangor", phone: "03-51217073", email: "j_impian@yahoo.co.uk", address: "27B, First Floor, Jalan Anggerik Aranda C 31/C, Kota Kemuning, 40460 Shah Alam" },
+            { name: "JURUKUR HARTANAH", state: "Selangor", phone: "03-61879162", email: "jurukurhartanah@gmail.com", address: "Batu Caves Centre Point, 30-1, Jln 2, Taman Industri Bolton, 68100 Batu Caves" },
+            { name: "SENI UKUR CONSULT", state: "Selangor", phone: "03-77265430", email: "seniukurconsult@gmail.com", address: "Unit 925, 9th Floor Block A, No. 1, Jalan SS 20/27, Damansara Intan, 47400 Petaling Jaya" },
+            { name: "JURUKUR GEOMARK CONSULT SDN BHD", state: "Selangor", phone: "03-80709921", email: "jgc.selangor@gmail.com", address: "1-3, Staircase 2, Menara Klh, Business Centre, Bandar Puchong Jaya, 47100 Puchong" },
+            { name: "JURUKUR RAZALLI", state: "Selangor", phone: "03-42702300", email: "jrazalli@gmail.com", address: "6-1, JALAN EXCELLA, OFF Jalan Ampang Putra, TAMAN AMPANG HILIR, 68000 Ampang Jaya" },
+            { name: "JURUKUR MAJUJAYA SDN BHD", state: "Selangor", phone: "03-33583692", email: "csgohjmj@gmail.com", address: "196, Jalan Sentosa 53, Taman Bunga Melor, 41050 Klang" },
+            { name: "ILHAM UKUR CONSULTANT", state: "Selangor", phone: "03-61573851", email: "ilhamukur@yahoo.com", address: "No.76, Jalan KS6, Kampung Selamat, 47000 Petaling Jaya" },
+            { name: "PERUNDING UKUR SURIAA", state: "Selangor", phone: "03-58824505", email: "pusuriaa1@gmail.com", address: "57-2, Jalan Puteri 2/3, Bandar Puteri, 47100 Puchong" },
+            { name: "JURUKUR ABDUL SUKOR MAHAT", state: "Selangor", phone: "03-42701146", email: "syukor1006@gmail.com", address: "No. 43, 3, Jalan Sulaiman 3, Taman Putra Sulaiman, 68000 Ampang Jaya" },
+            { name: "JURUKUR PAVILION SDN BHD", state: "Selangor", phone: "03-80633195", email: "jurukurpavilion@gmail.com", address: "12-3, Jalan Puteri 2/5, Bandar Puteri, 47100 Puchong" },
+            { name: "AJM UKUR RUNDING", state: "Selangor", phone: "03-78458872", email: "jeffprez875@gmail.com", address: "No. 21, 2, Jalan Opera D U2/D, TTDI Jaya, 40150 Shah Alam" },
+            { name: "JURUKUR TERRAMODEL", state: "Selangor", phone: "03-61878391", email: "jtmyong@yahoo.com", address: "41-2A, Jln 2, Pusat Niaga, 68100 Batu Caves" },
+            { name: "ARENA UKUR", state: "Selangor", phone: "03-78459670", email: "arena_ukur@yahoo.com", address: "No. 41-1, Jalan Matahari ZU5/Z, Bandar Pinggiran Subang, 40150 Shah Alam" },
+            { name: "JURUUKUR USAHA SDN BHD", state: "Selangor", phone: "03-80623851", email: "usaha2u@gmail.com", address: "77B, Jalan BP 6/3, Bandar Bukit Puchong, 47120 Puchong" },
+            { name: "JURUKUR WATAN", state: "Selangor", phone: "03-60919495", email: "jurukurwatan@yahoo.com", address: "No. 2A, 2-13A, Jalan Rawang Mutiara 3, Rawang Mutiara Business Centre, 48000 Rawang" },
+            { name: "METRO SURVEY CONSULTANTS", state: "Selangor", phone: "03-79543315", email: "mscsurv@yahoo.com", address: "No. B4-12, PJ Industrial Park, Blok B, Jalan Kemajuan, Pjs 13, 46200 Petaling Jaya" },
+            { name: "AA GEOMATICS", state: "Selangor", phone: "03-41079257", email: "aageomatics@gmail.com", address: "No.32-1A, Jalan UP 1/5, Taman Ukay Perdana, 68000 Ampang Jaya" },
+            { name: "JURUKUR PERTIWI", state: "Selangor", phone: "03-61859778", email: "jurukur_pertiwi@yahoo.com.my", address: "Batu Caves Centre Point, Jalan 3, 68100 Batu Caves" },
+            { name: "JURUKUR RECOURCES SDN BHD", state: "Selangor", phone: "03-61427371", email: "shahz.jrs@gmail.com", address: "NO. 50-2, JALAN PJU 5/20D, THE STRAND, Kota Damansara, 47810 Petaling Jaya" },
+            { name: "PARADIGM SURVEY", state: "Selangor", phone: "03-56349026", email: "psurvey101@gmail.com", address: "No. 25B, 2nd Floor, Jalan USJ 1/19, Taman Subang Permai, 47600 Subang Jaya" },
+            { name: "JURUKUR VISI SDN BHD", state: "Selangor", phone: "03-60388523", email: "jvisi95@gmail.com", address: "NO 39, 1, Jalan Bidara 10, Bandar Saujana Utama, 47000 Sungai Buloh" },
+            { name: "MRI SURVEY CONSULTANT", state: "Selangor", phone: "03-60382314", email: "jurukur@gmail.com", address: "No. 6, Jalan DC 1/2a, Desa Coalfields, 47000 Sungai Buloh" },
+            { name: "JURUKUR SAMSUDIN HASSAN", state: "Selangor", phone: "03-33459297", email: "jshsurvey2@gmail.com", address: "30-2, Jln Selasih K U12/K, Taman Cahaya Alam, 40170 Shah Alam" },
+            { name: "PERUNDING UKUR IMAN SDN. BHD.", state: "Selangor", phone: "03-33935280", email: "hjisman@gmail.com", address: "73, Jalan Muafakat 1, Taman Dato Bandar Meru, 41050 Klang" },
+            { name: "JURUKUR DR SAMAD ABU", state: "Selangor", phone: "03-41084455", email: "samjoe2020.sa@gmail.com", address: "6-1a, Jalan UP 1/5, Ukay Perdana, 68000 Ampang Jaya" },
+            { name: "JURUKUR DR SHAIKH IBRAHIM", state: "Selangor", phone: "03-51671137", email: "sibsomar@gmail.com", address: "9, Jalan Nagasari D 36/D, Desa Latania, 40470 Shah Alam" },
+            { name: "JURUKUR SINARSURIA", state: "Selangor", phone: "-", email: "sinarsuria01@gmail.com", address: "Jalan Gerbang Wawasan 1, Seksyen 15, 43650 Bandar Baru Bangi" },
+            { name: "YAP SZE PIN SDN BHD", state: "Selangor", phone: "03-78733888", email: "ysppjo@gmail.com", address: "82, Jalan SS 2/55, SS 2, 47300 Petaling Jaya" },
+            { name: "SSC SURVEY CONSULTANT", state: "Selangor", phone: "03-61893430", email: "ssccons473@gmail.com", address: "Tingkat 1, 583-A, Jln Samudera Utara 2, Taman Samudera, 68100 Batu Caves" },
+            { name: "JURUKUR AZNAN", state: "Selangor", phone: "03-42910512", email: "ahmzakaria@gmail.com", address: "No. 13M, Jalan Kosas 1/2, Taman Kosas, 68000 Ampang" },
+            { name: "JURUKUR IDRIS SHAWAL", state: "Selangor", phone: "03-31870272", email: "idrishawal@gmail.com", address: "43, Jalan Semilang, Taman Sri Putra, 42700 Banting" },
+            { name: "JURUKUR SAMSOLBAHRI", state: "Selangor", phone: "03-55418181", email: "js8180@yahoo.com", address: "No 3-2, Jalan Singa E 20/E, Seksyen 20, 40300 Shah Alam" },
+            { name: "JURUKUR FH CONSULTANT", state: "Selangor", phone: "03-55486882", email: "jfhconsultant@gmail.com", address: "No. 10-B, Jalan Pelabur A 23/A, Seksyen 23, 40300 Shah Alam" },
+            { name: "INSPIRASI UKUR KONSULTAN", state: "Selangor", phone: "03-42945045", email: "ukurinspirasi@gmail.com", address: "Tkt. 3, Puteri Park Plaza, 138, Jalan 28, Taman Putra, 68000 Ampang" },
+            { name: "INDAH GEOMATIK SDN BHD", state: "Selangor", phone: "03-42956787", email: "indahukur@gmail.com", address: "32-2, Jalan Medan Bukit Indah 2, Taman Bukit Indah, 68000 Ampang Jaya" },
+            { name: "JURUUKUR I-ATLAS", state: "Selangor", phone: "03-90216191", email: "crp2uu@gmail.com", address: "16, Jalan Pinggiran Delima 2/5, Taman Pinggiran Delima, 43100 Hulu Langat" },
+            { name: "JURUKUR SHAHFUL SHARIF", state: "Selangor", phone: "03-33424077", email: "jurukurshahful@gmail.com", address: "48A, Jalan Keluli AK7/AK Pusat Perniagaan Bukit Raja, Seksyen 7, 40000 Shah Alam" },
+            { name: "JURUKUR DAUD BOHANI", state: "Selangor", phone: "03-78426350", email: "daud_crv20@yahoo.com", address: "18-1, Jalan Pulau Lumut Q U10/Q, Alam Budiman, 40170 Shah Alam" },
+            { name: "PERUNDING UKUR DC", state: "Selangor", phone: "03-80815962", email: "davidchanglh@gmail.com", address: "33-2A, Jalan USJ Sentral 3, Jalan Subang 1, USJ Sentral, 47600 Subang Jaya" },
+            { name: "PERUNDING UKUR RAHMAN HAMID", state: "Selangor", phone: "03-42962492", email: "arah313@yahoo.com", address: "A3-03-03, Hata Square, Jalan Mewah 1/3, Pandan Mewah, 68000 Ampang" },
+            { name: "GEODATUM SURVEY", state: "Selangor", phone: "03-77288282", email: "wyk@geodatum.com.my", address: "71, Jalan SS 20/1, Damansara Kim, 47400 Petaling Jaya" },
+            { name: "JURUKUR NOBLE SDN BHD", state: "Selangor", phone: "03-74999497", email: "admin@jurukurnoble.com", address: "7-2, Jalan Sepah Puteri 5/1B, Seri Utama Business Centre, 47810 Petaling Jaya" },
+            { name: "JURUKUR MAZLAN ASHAARI", state: "Selangor", phone: "03-61771555", email: "jurukurmazlan@gmail.com", address: "Unit B-11-1, Block B, Bangunan Medan, Jalan Medan Selayang 1, Medan Selayang, 68100 Batu Caves" },
+            { name: "TCS SURVEYS", state: "Selangor", phone: "03-80609515", email: "tcssurveys@gmail.com", address: "3RD FLOOR, 39, Jalan Puteri 4/8, Bandar Puteri Puchong, 47100 Puchong" },
+            { name: "JURUKUR JITU RUNDING (SEL) SDN BHD", state: "Selangor", phone: "03-80708330", email: "hockheng80@gmail.com", address: "25A, Jalan Kenari 17e, Bandar Puchong Jaya, 47100 Puchong" },
+            { name: "WZ SURVEY CONSULTANT", state: "Selangor", phone: "03-61876915", email: "wzahari154@gmail.com", address: "21-2 Jalan PGN 1A/1, Lebuhraya Pinggiran, 68100 Batu Caves" },
+            { name: "JURUKUR VISTA SDN BHD", state: "Selangor", phone: "016-2319621", email: "kengwai2000@gmail.com", address: "70-2, Jalan Puteri 5/5, Bandar Puteri, 47100 Puchong" },
+            { name: "JW GEOMATICS SDN BHD", state: "Selangor", phone: "03-61782443", email: "wan.zainuddin@zoho.com", address: "3-2, Jalan Dataran Selayang 2, Dataran Selayang, 68100 Batu Caves" },
+            { name: "JAR SURVEY CONSULTANT", state: "Selangor", phone: "03-89257271", email: "jurukur.jar@gmail.com", address: "8-2-2B, Jln Medan PB 2A, Seksyen 9, 43650 Bandar Baru Bangi" },
+            { name: "ENZ GEODATA SURVEY", state: "Selangor", phone: "019-9543159", email: "enzgeosurvey@gmail.com", address: "Pusat Perdagangan, No. C05/4, Tingkat 5, Blok C, Jalan Dagang Besar, Taman Dagang, 68000 Ampang" },
+            { name: "JURUUKUR SYNERGY SDN BHD", state: "Selangor", phone: "03-80517910", email: "jssb2u@gmail.com", address: "75B, Jalan BP 6/3, Bandar Bukit Puchong, 47120 Puchong" },
+            { name: "OPTIMAP GEOMATIC SDN BHD", state: "Selangor", phone: "03-5885 8383", email: "optimapgeo@gmail.com", address: "no. 6, 3, Jalan Nova K U5/K, Subang Bestari, 40150 Shah Alam" },
+            { name: "HT SURVEY MAPPING SDN BHD", state: "Selangor", phone: "03-33965511", email: "halimtuiran@gmail.com", address: "32-1, Jln Hillpark 11/7, PUSAT PERDAGANGAN HILLPARK, 42300 Puncak Alam" },
+            { name: "MK SURVEY SDN BHD", state: "Selangor", phone: "03-86885728", email: "dhiki@mksurvey.com.my", address: "C-07-05 I-Tech Tower, Jalan Impact, 63000 Cyberjaya" },
+            { name: "GEO INFINITE SDN BHD", state: "Selangor", phone: "03-33936286", email: "geoinfinitesb@gmail.com", address: "11-2, Jalan Dataran Suria 15/8, 3 Puncak Alam" },
+            { name: "CUTZ TECHNOLOGIES SDN.BHD", state: "Selangor", phone: "03-58875971", email: "inquiries@cutztech.com", address: "A1-3A-66, Leisure Commerce Square, 9, Jln PJS 8/9, Bandar Sunway, 46150 Petaling Jaya" },
+            { name: "GLOBAL-TRAK SYSTEMS SDN. BHD.", state: "Selangor", phone: "03-80248599", email: "nomy@globaltrack.com.my", address: "11A, Jalan USJ 1/33, Taman Subang Permai, 47600 Subang Jaya" },
+            { name: "GPS LANDS (M) SDN BHD", state: "Selangor", phone: "03-51920588", email: "cslim@gpslands.com.my", address: "6, Jalan Putra Mahkota 7/8a, Putra Heights, 47650 Subang Jaya" },
+            { name: "SURMAP SDN BHD", state: "Selangor", phone: "012-3303589", email: "surmap33@yahoo.com", address: "81 A, Jalan SS 15/4b, Ss 15, 47500 Subang Jaya" },
+            { name: "SURVEY LINK SDN. BHD.", state: "Selangor", phone: "03-5191 2345", email: "info@surveylink.com.my", address: "No. 16, Jalan Tukul N15/N, Seksyen 15, 40200 Shah Alam" },
+            { name: "GEOMATIC ENGINEERING SOLUTIONS SDN. BHD.", state: "Selangor", phone: "03-5031 4567", email: "enquiry@geomatic.com.my", address: "No. 8, Jalan USJ 9/5Q, Subang Business Centre, 47620 Subang Jaya" },
+            { name: "DIGITAL MAPPING SOLUTIONS SDN. BHD.", state: "Selangor", phone: "03-7956 3210", email: "info@digitalmapping.com.my", address: "Block 3700, Jalan Teknokrat 5, Cyber 4, 63000 Cyberjaya" },
+            
+            // Data Pahang
+            { name: "JURUKUR HIJRAH", state: "Pahang", phone: "09-575 1002", email: "jurukurhijrah@gmail.com", address: "B12, Tingkat 1, Pusat Sinaran Mahkota, Jalan IM 7/5, Bandar Indera Mahkota, 25200 Kuantan" },
+            { name: "JURUKUR KRISTAL", state: "Pahang", phone: "09-573 9353", email: "ishakkristal@gmail.com", address: "B26, 1, Jalan IM 7/5, Bandar Indera Mahkota, 25200 Kuantan" },
+            { name: "JURUKUR MAHABOB & CO. SDN. BHD.", state: "Pahang", phone: "09-512 6688", email: "alias_mahabob@yahoo.com", address: "No. 43, Jalan Sekilau 1, Bukit Sekilau, 25200 Kuantan" },
+            { name: "PERUNDING UKUR ADAM", state: "Pahang", phone: "09-539 3090", email: "puadam524@gmail.com", address: "NO. 18, TINGKAT, 1, Lorong Seri Damai Aman 38, TAMAN SERI DAMAI AMAN, 25150 Kuantan" },
+            { name: "WINLAND ENTERPRISE", state: "Pahang", phone: "09-567 3310", email: "-", address: "No. A-56, 2nd floor, Jalan Air Putih, 25300 Kuantan" },
+            { name: "ZAMANI SURVEY CONSULTANT", state: "Pahang", phone: "09-566 2878", email: "zamani4survey@gmail.com", address: "A-507, Tingkat 1, Jalan Beserah, 25300 Kuantan" },
+            { name: "KORIDOR UTILITI PAHANG SDN. BHD.", state: "Pahang", phone: "09-509 1666", email: "koridorutiliti@pahang.gov.my", address: "A31, Jalan IM 7/3, Bandar Indera Mahkota, 25200 Kuantan" },
+            { name: "SETIA GEOSOLUTIONS SDN. BHD.", state: "Pahang", phone: "09-296 6682", email: "zmmb@setiageosolutions.com", address: "No. 11, Tingkat 2, Jalan Tok Muda Awang Ngah 1, 28000 Temerloh" },
+            { name: "PROMAP CONSULTANTS SDN. BHD.", state: "Pahang", phone: "09-514 8325", email: "yaacobnoteneo@gmail.com", address: "NO. 52-BF, Lorong Bandar Putra 7/1, PUTRA BUSINESS CENTER, 26060 Kuantan" },
+            { name: "Syarikat Ukur Aman", state: "Pahang", phone: "09-517 7707", email: "suaktn@gmail.com", address: "16, Jalan Gambut, 25000 Kuantan" },
+            { name: "Global Survey", state: "Pahang", phone: "09-515 8555", email: "mdhanifa.hamid@yahoo.com", address: "A39-2, Kuantan Perdana, Jalan Tun Ismail 1, 25000 Kuantan" },
+            { name: "Perunding Ukur Zar", state: "Pahang", phone: "09-513 2429", email: "ukurzar03@gmail.com", address: "No. 209, Tingkat 2, Blok G, Medan Warisan, 25200 Kuantan" },
+            { name: "Semarak Ukur Consultant", state: "Pahang", phone: "09-536 3200", email: "roslan5355@gmail.com", address: "A297, Tingkat, 1, Jln Sungai Isap Jaya, Perkampungan Sungai Isap, 25150 Kuantan" },
+            { name: "Juruukur Titiwangsa", state: "Pahang", phone: "09-296 9440", email: "titiwangsa@ljt.org.my", address: "No 10, Tingkat, 1, Jalan, Jalan Persiaran Damai 1, Damai Court, 28000 Temerloh" },
+            { name: "Jurukur Infra Survey", state: "Pahang", phone: "09-290 2061", email: "Ajr.services@gmail.com", address: "No 59A Tingkat, 1, Jalan BDS 1, Bukit Desa Semantan, 28000 Temerloh" },
+            { name: "Berkat Ukur Consultant", state: "Pahang", phone: "09-573 2696", email: "berkatukur@ljt.org.my", address: "Perkedaian Mahkota Idaman, No. A5, Lorong Im 14/1, Bandar Indera Mahkota, 25200 Kuantan" },
+            { name: "Jurukur Mohd Nor Udin", state: "Pahang", phone: "09-515 8191", email: "jmnu@ljt.org.my", address: "G 1, Tingkat Bawah, Blok H, Jalan Seri Teruntum 2, 25100 Kuantan" },
+            { name: "Jurukur Integrasi", state: "Pahang", phone: "09-5722410", email: "jiphg@yahoo.com", address: "A-123, Tingkat Atas, Lrg IM 16/1, Taman Sri Perdana, 25200 Kuantan" },
+            { name: "Jurukur MNY", state: "Pahang", phone: "09-5159868", email: "mohdnordin2003@yahoo.com", address: "B118, Jalan Bukit Sekilau, Perkampungan Bukit Ubi, 25200 Kuantan" },
+            { name: "Jurukur Jauhari", state: "Pahang", phone: "09-5341009", email: "jurukurjauhari@gmail.com", address: "No. 7, Jalan Teluk Baharu 4, Tanjung Lumpur, 26060 Kuantan" },
+            { name: "Jurukur Amirudin", state: "Pahang", phone: "09-5729404", email: "jurukuramirudin@yahoo.com", address: "B 124, Jalan im8/33, Taman Mahkota Putra, 25200 Kuantan" },
+            { name: "ABS Alliance", state: "Pahang", phone: "09-5144190", email: "sr.mansor62@gmail.com", address: "117, TINGKAT 1, BLOK G, Lorong Seri Teruntum 2, Medan Warisan, 25100 Kuantan" },
+            { name: "Sejagat Survey Consultant", state: "Pahang", phone: "09-566 0611", email: "hamidali59@gmail.com", address: "No. A-13, Tingkat, 2, Jalan Seri Kuantan, East Coast Garden, 25250 Kuantan" },
+            { name: "CHS Ukur Consultant", state: "Pahang", phone: "09-5666016", email: "chashim2001@yahoo.com", address: "A509, TINGKAT, 2, Jalan Beserah, Taman Mariana, 25300 Kuantan" },
+            { name: "JURUUKUR PERMAI", state: "Pahang", phone: "09-5478990", email: "jupermai@ljt.org.my", address: "A-47, Tingkat 1, Jalan Bukit Goh, Taman Kampung Padang Damai, 25200 Kuantan" },
+            { name: "Jurukur Maju", state: "Pahang", phone: "09-5665633", email: "tcchow83@hotmail.com", address: "B1439, Jalan Beserah, Taman Berserah, 25300 Kuantan" },
+            { name: "Jurukur Info Alam", state: "Pahang", phone: "09-5673500", email: "infoalam.ukur@gmail.com", address: "Tingkat 1, Taman Mariamah, A-5492, Jalan Beserah, Taman Mariana, 25300 Kuantan" },
+            { name: "MMZ Survey Consultants", state: "Pahang", phone: "09-5165118", email: "mmzsurveyconsultants@gmail.com", address: "Tingkat 1A, B-76, Lorong Tun Ismail 6, Sri Dagangan Business Centre, 25000 Kuantan" },
+            { name: "Jurukur Tekal", state: "Pahang", phone: "09-2773068", email: "chong2313@gmail.com", address: "No. 62, JALAN STAR CITY 4 MENTAKAB STAR CITY, 28400 Mentakab" },
+            { name: "Azhar Ukur", state: "Pahang", phone: "09-5134886", email: "hazhar3103@gmail.com", address: "b6, tingkat, 1, Jalan Haji Ahmad 1, Sri Pahang Business Center, 25300 Kuantan" },
+            { name: "Jurukur Aras", state: "Pahang", phone: "09-2966061", email: "juruaras@ljt.org.my", address: "NO.13 TINGKAT, 1, Jalan Semantan Baru 2, TAMAN BUKIT SEMANTAN, 28000 Temerloh" },
+            { name: "Jurukur Jiturunding KTN", state: "Pahang", phone: "03-8070 8330", email: "yksjjr@ljt.org.my", address: "A 5492, TAMAN MARIAMAH, Jalan Beserah, Taman Mariana, 25350 Kuantan" },
+            
+            // Data Negeri Sembilan
+            { name: "JURUKUR PEMBANGUNAN SDN BHD", state: "Negeri Sembilan", phone: "06-7637631", email: "jpsb447@yahoo.com", address: "Jln Tun Dr. Ismail, Taman Unian, 70200 Seremban" },
+            { name: "PERKASA GEOMATICS SDN. BHD.", state: "Negeri Sembilan", phone: "06-6779661", email: "ukur_perkasa@yahoo.com", address: "Senawang Commercial Park, No. 56-2, Jalan Taman Komersil, Senawang 7, 70450 Seremban" },
+            { name: "JURUKUR MOKHTAR KASSIM", state: "Negeri Sembilan", phone: "06-6786064", email: "mokhtar_jmk305@yahoo.com", address: "98, 2, Jalan Taman Komersial Senawang 4, Taman Komersil Senawang, 70450 Seremban" },
+            { name: "SEGARIS UKUR KONSULTANT SDN BHD", state: "Negeri Sembilan", phone: "06-6012551", email: "segaris2018@gmail.com", address: "41-1, Lorong Haruan 5/2, Oakland Commercial Centre, 70300 Seremban" },
+            { name: "JURUKUR TERAS SDN BHD", state: "Negeri Sembilan", phone: "06-7610875", email: "jteras05@yahoo.com", address: "20, Jalan Durian Emas 3, Betaria Business Centre, 70400 Seremban" },
+            { name: "JURUKUR ILTIZAM", state: "Negeri Sembilan", phone: "06-6757503", email: "noorazam5462@gmail.com", address: "Senawang Business Centre, 31, Jln Bunga Raya 8, Taman Tasik Jaya, 70400 Seremban" },
+            { name: "UKUR SEPAKAT", state: "Negeri Sembilan", phone: "06-6771660", email: "usepakat1@gmail.com", address: "160, Jalan Lavender Heights 4, Taman Lavender Heights, 70400 Seremban" },
+            { name: "JURUKUR POTENSI", state: "Negeri Sembilan", phone: "06-6031680", email: "jurukur.potensi@gmail.com", address: "408, Jln Haruan 4, Oakland Commercial Centre, 70300 Seremban" },
+            { name: "JURUKUR SYED MOHAMMED", state: "Negeri Sembilan", phone: "06-6790040", email: "jsmsb06@gmail.com", address: "No. 55, Medan Perniagaan, 2A, Jalan MSJ 3, Taman Senawang Jaya, 70450 Seremban" },
+            { name: "SM SURVEY CONSULTANT", state: "Negeri Sembilan", phone: "06-7615335", email: "smsc2013@yahoo.com", address: "31-2, Jalan Forest Heights 7, Seremban Forest Heights, 70450 Seremban" },
+            { name: "GAGASAN UKUR CONSULTANT", state: "Negeri Sembilan", phone: "06-601 2849", email: "guconsult16@gmail.com", address: "215-1, Persiaran Bukit Coral 1, Coral Heights, 70400 Seremban" },
+            { name: "SN SURVEY CONSULTANTS", state: "Negeri Sembilan", phone: "06-601 1694", email: "snsc.n9@gmail.com", address: "22, Jalan S2 D39, Seremban 2, 70300 Seremban" },
+            { name: "HM GEOMATICS SDN BHD", state: "Negeri Sembilan", phone: "06-761 0875", email: "mhazwan01@gmail.com", address: "No. 20, Betaria Business Centre, Jalan Durian Emas 3, Off Jalan Dato' Siamang Gagap, 70100 Seremban" },
+            { name: "DS SURVEY CONSULTANTS SDN BHD", state: "Negeri Sembilan", phone: "06-765 5354", email: "dssc22@yahoo.com", address: "no.21, jalan durian emas, Betaria Business Centre, 70100 Seremban" },
+                                  
+            // Data Perak
+            { name: "ANEKA UKUR KONSULTANT", state: "Perak", phone: "05-3115496", email: "wong.auk@gmail.com", address: "14A, Medan Lapangan 2, Taman Lapangan Legenda, 31350 Ipoh" },
+            { name: "JURUKUR PERUNDING SERVICES (IPOH) SDN BHD", state: "Perak", phone: "05-5450077", email: "kkho.jpipoh@gmail.com", address: "50, Jalan Ghazali Jawi, Taman Ipoh, 31400 Ipoh" },
+            { name: "PERKHIDMATAN JURUKUR S SEPAKAT SDN. BHD.", state: "Perak", phone: "05-5253066", email: "perkhidmatjsssb@gmail.com", address: "No. 30, Laluan Tasek Timur 1, Pusat Perdagangan Tasek Indra, 31400 Ipoh" },
+            { name: "PERUNDING UKUR RIDHWAN", state: "Perak", phone: "05-3115632", email: "jusoh.abdulrahman@gmail.com", address: "Rumah Kedai, 31, Persiaran Halaman Ampang, Halaman Ampang Mewah, 31350 Ipoh" },
+            { name: "JURUKUR SULAIMAN", state: "Perak", phone: "05-3112392", email: "jusaipoh@gmail.com", address: "90A, Jalan Raja Musa Mahadin, Hilview Estate, 31350 Ipoh" },
+            { name: "JURUKUR RADIAN SDN BHD", state: "Perak", phone: "05-3136793", email: "juradian@gmail.com", address: "No. 67A, Laluan Medan Gopeng 5, Kompleks PKNP, 31350 Ipoh" },
+            { name: "JURUKUR SELATAN", state: "Perak", phone: "05-5279799", email: "jurukurselatan_17@yahoo.com", address: "31, Lengkok Rishah 2, Pusat Perniagaan Rishah, 30100 Ipoh" },
+            { name: "JURUUKUR LESTARI (M) SDN BHD", state: "Perak", phone: "05-5252537", email: "hjhassim@yahoo.com", address: "No.59-1, Jalan Meru Bestari A9, Medan Meru Bestari, Bandar Meru Raya, 30020 Ipoh" },
+            { name: "JURUKUR ESA SDN BHD", state: "Perak", phone: "05-5499935", email: "wke6913@gmail.com", address: "No. 30, Laluan Tasek Timur 1, Pusat Perdagangan Tasek Indra, 31400 Ipoh" },
+            { name: "JURUUKUR ABADI UTARA SDN BHD", state: "Perak", phone: "05-5281987", email: "jabadi_iph@yahoo.com", address: "65A, Lengkok Kledang Raya, Taman Keledang Jaya, 30020 Ipoh" },
+            { name: "JURUUKUR MAHKTAR SDN BHD", state: "Perak", phone: "05-3121809", email: "jmrpk1957@gmail.com", address: "1, Jalan Desa Ampang 18, Desa Seri Ampang, 31350 Ipoh" },
+            { name: "JURUKUR SAFF", state: "Perak", phone: "05-5250203", email: "safrulalam@gmail.com", address: "31200 Ipoh, Perak" },
+            { name: "ROSLAN UKUR SDN BHD", state: "Perak", phone: "05-5265313", email: "roslanukur@gmail.com", address: "2-3, Blok A MP-3, Persiaran Meru Point, 30020 Ipoh" },
+            { name: "LOH KAM LAK & ASSOCIATES", state: "Perak", phone: "05-5481262", email: "syktlkl@gmail.com", address: "63, Jln Canning Estate, Ipoh Garden, 31400 Ipoh" },
+            { name: "JURUUKUR PROAKTIF SDN BHD", state: "Perak", phone: "05-3128300", email: "juruukurproaktif@yahoo.com", address: "15, Persiaran Rapat Baru 1, Medan Lapangan Legenda, 31350 Ipoh" },
+            { name: "SPATIAL SURVEY CONSULTANT", state: "Perak", phone: "05-5276110", email: "spatialsurvey8@gmail.com", address: "Pusat Perniagaan Rishah, 77, Lengkok Rishah 2, Kawasan Perindustrian Silibin, 30100 Ipoh" },
+            { name: "JURUKUR MKD", state: "Perak", phone: "05-3131979", email: "jmkdipoh2014@gmail.com", address: "No. 177A, Selasar Rokam 11, Pekan Razaki, Taman Mutiara, 31350 Ipoh" },
+            { name: "JURUUKUR MAY", state: "Perak", phone: "05-45833304", email: "juruukurmay@gmail.com", address: "NO 93A, JALAN WAWASAN DAGANGAN 1, Bandar Behrang, 35900 Tanjong Malim" },
+            { name: "JURUKUR GEOSURVEY CONSULT", state: "Perak", phone: "05-3211709", email: "harunyb27@yahoo.com", address: "First Floor, 667, Jalan Pasir Putih, Kampung Pasir Puteh Baharu, 31650 Ipoh" },
+            { name: "UNISURVEY CONSULTANT SDN BHD", state: "Perak", phone: "05-3183828", email: "unisurveyconsultant@gmail.com", address: "26A, Jalan Desa Ampang 16, Taman Rasi Ampang, 31350 Ipoh" },
+            { name: "JURUKUR AZAMIN", state: "Perak", phone: "05-7761229", email: "azaminukur@gmail.com", address: "A, Tingkat, 83, 1, Jalan Daeng Selili, 33000 Kuala Kangsar" },
+            { name: "JURUUKUR RAZIF", state: "Perak", phone: "05-5299600", email: "juruukurrazif@yahoo.com", address: "45a, Jln Meru Perdana 1, 31200 Chemor, Perak" },
+            { name: "AR SURVEY CONSULTANTS", state: "Perak", phone: "012-6785222", email: "azmawirahman@gmail.com", address: "35500 Sungkai, Perak" },
+            
+            // Data Perlis
+            { name: "JURUKUR SEBERANG", state: "Perlis", phone: "04-9778031", email: "jurukur_seberang@yahoo.com", address: "Kampung Padang Behor, 01000 Kangar" },
+            { name: "ETIKA UKUR CONSULTANTSL", state: "Perlis", phone: "04-9772207", email: "etikaukur@yahoo.com", address: "Kompleks Kangar, E5, Persiaran Jubli Emas, Pusat Bandar Kangar, 01000 Kangar" },
+            { name: "SH UKUR CONSULTANT", state: "Perlis", phone: "04-9705686", email: "anuarukur@gmail.com", address: "5, Jalan Ira Jaya 3, TAMAN IRA JAYA, 01000 Kangar" },
+            { name: "JURUUKUR AL-FATEH", state: "Perlis", phone: "04-9763841", email: "jurukuralfatih2016@gmail.com", address: "45, Jalan Maju 8, Taman Kemajuan, 01000 Kangar" },
+            
+            // Data Terengganu
+            { name: "AWAL GEOMATICS", state: "Terengganu", phone: "09-6262639", email: "awalgeomatics@gmail.com", address: "3558-1, R, Kedai SMNY, Taman Semarak, 24000 Chukai" },
+            { name: "MOHAMED JURUKUR CONSULTANTS", state: "Terengganu", phone: "09-6249700", email: "mjukur_kt@yahoo.com", address: "Taman Intan, 20400 Kuala Terengganu" },
+            { name: "JURUKUR SULAIMAN", state: "Terengganu", phone: "09-6242412", email: "jusatr@gmail.com", address: "No. 483 Tingkat,1, Jalan Sultan Mohamad, Gong Kapas, 21100 Kuala Terengganu" },
+            { name: "JURUKUR PAKATAN", state: "Terengganu", phone: "09-6204525", email: "jpakatan03@yahoo.com", address: "1081-D, Tingkat 3, Jalan Sultan Sulaiman, Kampung Ladang Padang Cicar, 20200 Kuala Terengganu" },
+            { name: "JURUKUR PUTRA (TIMUR)", state: "Terengganu", phone: "09-6311436", email: "jputrakt@gmail.com", address: "LOT 3898, 20000 Kuala Terengganu" },
+            { name: "JURUKUR HARMONI", state: "Terengganu", phone: "09-6666437", email: "jhmtrg@gmail.com", address: "lot 50283 Wisma Tengku Wangsa" },
+            { name: "JURUKUR JITU RUNDING SDN BHD", state: "Terengganu", phone: "09-6249526", email: "jitu2.trg@gmail.com", address: "PT 3995 (1), Blok A, Perkedaian, Jalan Sultan Zainal Abidin, Kampung Ladang Tok Pelam, 20000 Kuala Terengganu" },
+            { name: "TUNAS UKUR", state: "Terengganu", phone: "09-6235933", email: "tunasukur.tr@gmail.com", address: "No. 6B, Tingkat, 1, Jalan Air Jernih, 20300 Kuala Terengganu" },
+            { name: "JURUKUR PROGRESIF SDN BHD", state: "Terengganu", phone: "096314413", email: "wanjpro@gmail.com", address: "LOT PT 1425-C, TINGKAT 2 DAN 3, WISMA DATO' MANSOR, Jln Bukit Kecil, Bandar Baru, 21100 Kuala Terengganu" },
+            { name: "JURUUKUR AKRAB", state: "Terengganu", phone: "09-6316098", email: "juruukur_imz@yahoo.com", address: "No. 1219-A, Tingkat Atas, Jalan Pasir Panjang, 21100 Kuala Terengganu" },
+            { name: "JURUKUR BAKAWALI", state: "Terengganu", phone: "09-6318773", email: "bakawali646@gmail.com", address: "Lot 2741, Tingkat 2,Wisma Sumai, Jalan Hiliran, 20300 Kuala Terengganu" },
+            { name: "JURUKUR MOHAMED YUNUS", state: "Terengganu", phone: "09-6319677", email: "j.my58@yahoo.com", address: "No. 33, Jalan Sultan Omar, Taman Sri Intan, 20300 Kuala Terengganu" },
+            { name: "Jurukur Perunding Services Sdn. Bhd.", state: "Terengganu", phone: "09-622-5118", email: "-", address: "No. 46-B, Tingkat 2, Jalan Sultan Zainal Abidin, Kampung Surau Besar, 20000 Kuala Terengganu" },
+            { name: "GEOCOSMOS SURVEY CONSULTANT", state: "Terengganu", phone: "09-624 2442", email: "geocosmos@ljt.org.my", address: "Unit No. 5, Tingkat 1, Blok C, Bistari Centre, Jalan Hiliran, 20300 Kuala Terengganu" },
+            { name: "FAIZ SURVEY CONSULTANT (M) SDN BHD", state: "Terengganu", phone: "09-653 2168", email: "wan.mohdfaiz@yahoo.com", address: "Unnamed Road, 21060, 21060 Kuala Terengganu" },
+            
+            // Data Kelantan
+            { name: "MEGA UKUR CONSULTANT", state: "Kelantan", phone: "09-7486200", email: "ongtokmin@ljt.org.my", address: "No.4074-B, Tingkat 1, Jalan Sultan Yahya Petra, Kota Bharu" },
+            { name: "WIRA UKUR CONSULTANT", state: "Kelantan", phone: "09-7471143", email: "wiraukur.kb@gmail.com", address: "Tingkat 1, Wisma Hajjah Habsah, Jalan Sultanah Zainab, 15050 Kota Bharu" },
+            { name: "JURUKUR WIBAWA", state: "Kelantan", phone: "09-7431155", email: "jw_kb1@ljt.org.my", address: "Lot 789, Sek.9, Tingkat Mezzanine, Jalan Che Su, 15000 Kota Bharu" },
+            { name: "JURUKUR WAN ARIFFIN", state: "Kelantan", phone: "09-7446188", email: "jwa_07@ljt.org.my", address: "5337-E, Tingkat 1, Jalan Sultan Yahya Petra, 15150 Kota Bharu" },
+            { name: "ABS UKUR", state: "Kelantan", phone: "09-7482131", email: "abs363@ljt.org.my", address: "Lot 5337-J / Tingkat 1, Jalan Sultan Yahya Petra, 15150 Kota Bharu" },
+            { name: "JURUKUR RAMADHAN", state: "Kelantan", phone: "09-7419200", email: "jrn_kb@ljt.org.my", address: "Lot 528-B, Batu 1½, Jalan Pengkalan Chepa, 15300 Kota Bharu" },
+            { name: "NALURI UKUR", state: "Kelantan", phone: "09-7412975", email: "mdfadzli@ljt.org.my", address: "PT 154, Tingkat 2, Jalan Sultanah Zainab, Sek.11, 15000 Kota Bharu" },
+            { name: "PERUNDING UKUR ZAMAN", state: "Kelantan", phone: "09-7125761", email: "wzu@ljt.org.my", address: "PT 545, Tingkat Bawah, Kedai Peringat, 16400 Kota Bharu" },
+            { name: "JURUKUR ASAS", state: "Kelantan", phone: "09-9502200", email: "safer@ljt.org.my", address: "Gedung Ukur Asas Geomatics, Jalan Tasek, 17500 Tanah Merah" },
+            { name: "JURUUKUR SUTERA", state: "Kelantan", phone: "09-7880111", email: "jusutera@ljt.org.my", address: "PT 809, Kedai Majlis, Ketereh, 16450 Kota Bharu" },
+            { name: "EAST COAST SURVEYORS (M) SDN BHD", state: "Kelantan", phone: "09-7736746", email: "razak61@ljt.org.my", address: "Lot 1192, Jalan Pengkalan Chepa, Taman Uda Murni, 15400 Kota Bahru" },
+            { name: "JURUKUR SENTRAL", state: "Kelantan", phone: "09-7480879", email: "jsentral@ljt.org.my", address: "5315-C, Tingkat 1, Jalan Sultan Yahya Petra, 15200 Kota Bharu" },
+            { name: "HASIMI UKUR CONSULTANT", state: "Kelantan", phone: "09-9751785", email: "srhasimi@ljt.org.my", address: "Pt 1566, Tingkat 1, Taman Nuri, Rumah Kedai, 18500 Machang" },
+            { name: "JURUKUR WAWASAN", state: "Kelantan", phone: "09-7471131", email: "azizdollah@ljt.org.my", address: "PT 347, Tingkat, 2, Jalan Long Yunus, Taman Maju, 15200 Kota Bharu" },
+            { name: "JURUKUR AMRAN CONSULTANT (K) SDN BHD", state: "Kelantan", phone: "09-7445445", email: "amran.sac@ljt.org.my", address: "No.4651-A, Jalan Masjid Langgar, 15200 Kota Bharu" },
+            { name: "JURUUKUR TARMIZI", state: "Kelantan", phone: "09-7866388", email: "jutaza@ljt.org.my", address: "Lot 3065, Tingkat 1, Padang Pak Amat, Jalan Pasir Puteh, 16800 Pasir Puteh" },
+            { name: "AA GEOMATICS SURVEY CONSULTANT", state: "Kelantan", phone: "09-7462985", email: "aagkel@ljt.org.my", address: "No.1972, Tingkat 1, Jalan Dato' Pati, Kompleks Niaga Tabung Haji, Kota Bharu" },
+            { name: "JURUKUR HASRUZEI DAUD", state: "Kelantan", phone: "09-7437515", email: "jurukurhasruzeidaud@ljt.org.my", address: "Kota Bharu, Kelantan" },
+            { name: "JURUKUR NAWAI CONSULTANT", state: "Kelantan", phone: "09-7471141", email: "jurukurnawai@ljt.org.my", address: "No.5368-G, Jalan Tengku Mohd Maasum, Kota Bharu" },
+            { name: "JURUKUR TEGUH SDN BHD", state: "Kelantan", phone: "09-7718652", email: "jurukurteguhkb@gmail.com", address: "Lot PT 3395, Tingkat 1, Jalan Kurnia Jaya 2, Pengkalan Chepa, Kota Bharu" },
+            { name: "ZD UKUR CONSULTANT", state: "Kelantan", phone: "09-7183408", email: "zdukur@ljt.org.my", address: "No.10, Tingkat 1, Wisma PPK Bunga Raya, Chabang Empat, 16210 Tumpat" },
+            { name: "JURUUKUR A'GHANI", state: "Kelantan", phone: "09-7780150", email: "ukurjag@ljt.org.my", address: "No.122-A, Tingkat 2, Wisma Hj Ibrahim, Jalan Gunong, Jelawat, 16370 Bachok" },
+            { name: "Zainalzain Jurukur Consultant", state: "Kelantan", phone: "09-791 3889", email: "zainalzainjc@ljt.org.my", address: "Pasir Mas, Kelantan" },
+            
+            // Data Melaka
+            { name: "JURUUKUR PERMATA MALAYSIA", state: "Melaka", phone: "06-2318841", email: "jurukur.permata@gmail.com", address: "No. 7, Jalan Tu 41,Taman Tasik Utama, 75450, Ayer Keroh" },
+            { name: "JURUKUR SAHARUDDIN EL-ASAS", state: "Melaka", phone: "06-2824901", email: "jurukur.saharuddin@gmail.com", address: "No 10A, Plaza Seri Kubu, Jalan Tan Chay Yan, 75300, Melaka" },
+            { name: "JURUKUR BENA", state: "Melaka", phone: "06-2845376", email: "boonbeng2012@gmail.com", address: "2-17, Jalan Pm 4, Plaza Mahkota, 75000 Melaka" },
+            { name: "JURUUKUR MAHADI", state: "Melaka", phone: "06-2316496", email: "mahadi_74@yahoo.com.my", address: "22-1, Jalan MITC Prima 1, Melaka International Trade Centre, 75450 Ayer Keroh" },
+            { name: "PROMAP SURVEY CONSULTANTS", state: "Melaka", phone: "06-2346629", email: "promap14@gmail.com", address: "22, 1, Jalan Knmp 3, Kompleks Niaga Melaka Perdana, 75450 Ayer Keroh" },
+            { name: "JURUKUR GENERASI", state: "Melaka", phone: "06-2314484", email: "melakasurveyor528@gmail.com", address: "60, Jalan TU 2, 75450 Ayer Keroh, Melaka" },
+            { name: "JURUKUR PRESTIJ", state: "Melaka", phone: "06-2688085", email: "j.prestij@yahoo.com", address: "5-9, Kompleks Niaga PKNM, Jalan Taman Seri Kandang, Kampung Ujong, 75460 Melaka" },
+            { name: "KUMPULAN UKUR PETANAH", state: "Melaka", phone: "06-2825003", email: "kumpulanukur@gmail.com", address: "No.4942-E, 1st & 2nd Floor, Jalan Kasturi 2, Taman Kasturi, 75050, Semabok" },
+            { name: "JURUKUR FH GEOSPATIAL", state: "Melaka", phone: "06-2632646", email: "jfhmelaka@gmail.com", address: "JC 2643-1, Blok E1, Jln PB 2, Plaza Bestari, 77000 Jasin" },
+            
+            // Data Pulau Pinang 
+            { name: "JURUUKUR LATIFF", state: "Pulau Pinang", phone: "04-5267580", email: "jurukur.arc@ljt.org.my", address: "No 76, Tingkat, 1, Jalan Sepadu Jaya 1, Taman Sepadu, 13300 Tasek Gelugor" },
+            { name: "JURUKUR SIU & RAKAN-RAKAN", state: "Pulau Pinang", phone: "04-6568488", email: "kamwa.siu@ljt.org.my", address: "Unit 5-3-7, Hunza Complex, Jalan Gangsa, Greenlane Heights, 11600 Jelutong" },
+            { name: "SYARIKAT AYOB BIN SAUD", state: "Pulau Pinang", phone: "04-6594733", email: "s.ayob@ljt.org.my", address: "3-01-10, Lorong Delima 20, Off, Jalan Yeap Chor Ee, 11700 Gelugor" },
+            { name: "JURUKUR PESAKA", state: "Pulau Pinang", phone: "04-2100589", email: "jursaka@ljt.org.my", address: "Unit 603, Tingkat 6, Penang Plaza, No.126, Jalan Burmah, 10050 George Town" },
+            { name: "JURUKUR MENARA SDN. BHD.", state: "Pulau Pinang", phone: "04-6689339", email: "menarapg@gmail.com", address: "1, Lintang Delima 2, Taman Island Glades, 11700 George Town" },
+            { name: "UKUR SEJAHTERA", state: "Pulau Pinang", phone: "04-6572787", email: "ukursejahtera@ljt.org.my", address: "No.14-P, Jalan Delima / Island Glades, 11700 Pulau Pinang" },
+            { name: "PERUNDING UKUR JUARA", state: "Pulau Pinang", phone: "04-3515431", email: "aburashdi@ljt.org.my", address: "No. 1, Lorong Telok Air Tawar 8, Taman Air Tawar Indah, 13050 Butterworth" },
+            { name: "JURUKUR PINANG SDN. BHD.", state: "Pulau Pinang", phone: "04-3984288", email: "chuangkh@ljt.org.my", address: "Wisma Central 41, Lot 2.04, Tingkat 1, Jalan Macalister, 14000 George Town" },
+            { name: "JURUKUR GENERASI (PP) SDN. BHD.", state: "Pulau Pinang", phone: "04-5521107", email: "penang@generasi.com.my", address: "No.104, Tingkat 1, Jalan Perniagaan, Pusat Perniagaan Alma, 14000 Bukit Mertajam" },
+            { name: "TUAH UKUR CONSULTANT SDN BHD", state: "Pulau Pinang", phone: "04-3511159", email: "aburashdi@ljt.org.my", address: "No, 1666 Tingkat 1, Jalan Teluk Air Tawar, Taman Air Tawar Indah, 13050 Butterworth" },
+            { name: "JURUKUR HIKMAH", state: "Pulau Pinang", phone: "04-537 4786", email: "jurukurhikmah@ymail.com", address: "No. 20, Tingkat 1, Lorong Perda Utama 7, Bandar Perdana, 14000 Bukit Mertajam" },
+            { name: "JURUKUR RH GEOVENTURES", state: "Pulau Pinang", phone: "04-323 5433", email: "malayawata2000@yahoo.com", address: "No. 6856, Tingkat 1, Jalan Bagan Jermal, Bagan Ajam, 12300 Butterworth" },
+            
+            // Data Johor 
+            { name: "SO SUN SING SDN BHD", state: "Johor", phone: "07-386 2822", email: "sossng@ljt.org.my", address: "43-03, Jalan Permas 10/2, Bandar Baru Permas Jaya, Masai, 81750 Johor Bahru" },
+            { name: "JURUKUR BAKTI SDN. BHD.", state: "Johor", phone: "07-241 9488", email: "jurukurbakti@gmail.com", address: "37-02, Jalan Titiwangsa 2, Taman Tampoi Indah, 81200 Johor Bahru" },
+            { name: "MESRA UKUR SDN BHD", state: "Johor", phone: "07-333 9888", email: "general@mesraukur.com.my", address: "20A, Jalan Geronggang, Taman Melodies, 80250 Johor Bahru" },
+            { name: "LEE SWEE SIANG DAN RAKAN-RAKAN", state: "Johor", phone: "07-332 4898", email: "kongkt@ljt.org.my", address: "27-A, Jalan Kuning 1, Taman Pelangi, 80400 Johor Bahru" },
+            { name: "JURUKUR PRIMA", state: "Johor", phone: "06-951 3545", email: "leekokkiat@ljt.org.my", address: "No. 201, Jalan Meriam, 84000 Muar" },
+            { name: "JURUKUR ABADI", state: "Johor", phone: "07-238 7244", email: "jurukur_abadi@yahoo.com", address: "No. 06-01, Jalan Padi Emas 4/5, Pusat Bandar Tampoi, 81200 Johor Bahru" },
+            { name: "JURUKUR TEH SENG HOE", state: "Johor", phone: "07-434 1632", email: "tehsenghoe@ljt.org.my", address: "98, Jln Kluang, Taman Limpoon, 83000 Batu Pahat" },
+            { name: "JURUKUR DAMAI", state: "Johor", phone: "07-357 3878", email: "leetwh@ljt.org.my", address: "No. 73A, Jalan Ros Merah 2/2, Taman Johor Jaya, 81100 Johor Bahru" },
+            { name: "JURUKUR MUHIBBAH", state: "Johor", phone: "07-365 0643", email: "jmuhibbah@ljt.org.my", address: "No. 10-01, Jalan Susur Larkin Perdana 2, Taman Larkin Perdana, 80350 Johor Bahru" },
+            { name: "JURUKUR JASA JAYA SDN BHD", state: "Johor", phone: "07-232 3731", email: "-", address: "No. 28-02 & 30-02, Jalan Dataran Larkin 5, Taman Dataran Larkin, 80350 Johor Bahru" },
+            { name: "JURUKUR TANAHAIR", state: "Johor", phone: "07-520 4053", email: "-", address: "No. 72-02, Jalan Pendidikan 4, Taman Universiti Commercial Centre, 81300 Skudai" },
+            { name: "SAHABAT UKUR CONSULTANTS", state: "Johor", phone: "07-776 4380", email: "sucj2001@yahoo.com", address: "No. 11, Tingkat 1, Jalan 1/13, Taman Sri Kluang, 86000 Kluang" },
+            { name: "JURUKUR MEGAH JAYA (JMJ)", state: "Johor", phone: "07-554 3157", email: "jmjleoweljt@ljt.org.my", address: "No. 5, Jalan Sejahtera 11, Taman Desa Skudai, 81300 Skudai" },
+            { name: "JURUKUR NIZAM ALI", state: "Johor", phone: "07-234 8663", email: "nizamali@ljt.org.my", address: "No. 10-01, Jalan Susur Larkin Perdana 2, Taman Larkin Perdana, 80350 Johor Bahru" },
+            { name: "JURUKUR MAKMUR", state: "Johor", phone: "07-557 9808", email: "jrkmakmur@gmail.com", address: "20-02, Jalan Putra 1, Taman Sri Putra, 81200 Johor Bahru" },
+            { name: "TERAJU UKUR", state: "Johor", phone: "07-554 1684", email: "teraju59@ljt.org.my", address: "37A, Jalan Inang 1, Taman Nesa, 81300 Johor Bahru" },
+            { name: "FAJAR UKUR CONSULTANT", state: "Johor", phone: "07-5215636", email: "fajaruc2002@gmail.com", address: "No. 70, Jalan Pulai Perdana 11/1, Taman Sri Pulai Perdana, 81300 Skudai" },
+            { name: "JURUKUR AUFA", state: "Johor", phone: "07-237 7300", email: "jurukuraufa@yahoo.com", address: "59A, Jalan Uda Utama 3/14, Taman Uda Utama, 81300 Skudai" },
+            { name: "TOTAL SURVEY CONSULTANTS", state: "Johor", phone: "07-235 9349", email: "totalsurveycons@gmail.com", address: "60-02, Jalan Persiaran Susur Larkin Perdana 2, Taman Larkin Perdana, 80350 Johor Bahru" },
+            { name: "JURUUKUR DR. ABD. MAJID & FAIZAL SDN BHD", state: "Johor", phone: "07-521 4053", email: "Jurukurdrmajid@gmail.com", address: "72 01, Jalan Pendidikan 4, Taman Universiti, 81300 Johor Bahru" },
+            { name: "JURUKUR HARTAMAS SDN BHD", state: "Johor", phone: "07-353 6233", email: "jhartamas@gmail.com", address: "12, Jalan Pulai Perdana 11/1, Taman Sri Pulai Perdana, 81300 Skudai" },
+            { name: "JURUKUR PERWIRA JAYA", state: "Johor", phone: "07-241 5271", email: "pauzijpj@gmail.com", address: "No G, Avenue Apartment, 25A, Jalan Mawar 4, Taman Tampoi Indah 2, 81200 Johor Bahru" },
+            { name: "EZAM & ASSOCIATES", state: "Johor", phone: "07-554 6654", email: "ezamariffin@gmail.com", address: "TG-F-01 & TG-F-02, LEVEL 1, UTM-MTDC TECHNOLOGY CENTRE II TECHNOVATION PARK UTM, 81300 Johor Bahru" },
+            { name: "JURUKUR KHOO", state: "Johor", phone: "07-556 8915", email: "jkernest1@gmail.com", address: "11B, Jalan Jaguh 1, Taman Harmoni 2, 81300 Skudai" },
+            { name: "JURUKUR TAKZIM JAYA", state: "Johor", phone: "07-241 9919", email: "jtjsbjb@gmail.com", address: "Blok G, No.25, Jalan Mawar 4, Taman Tampoi Indah 2, 81200 Johor Bahru" },
+            { name: "JURUKUR KAMARUL ARIFFIN", state: "Johor", phone: "07-241 6521", email: "jka.jhr@gmail.com", address: "129, Jalan Rawa, Taman Perling, 81200 Johor Bahru" },
+            { name: "PERSADA UKUR", state: "Johor", phone: "07-520 1454", email: "persadaukur@yahoo.com", address: "6, Jalan Palas 5, Taman Teratai, 81300 Skudai" },
+            { name: "JURUKUR INOVASI SDN BHD", state: "Johor", phone: "07-438 5063", email: "jurukur_inovasi@yahoo.com", address: "42, Jalan Timah Sari, Taman Bukit Pasir, 83000 Batu Pahat" },
+            { name: "MYJ SURVEY CONSULTANT", state: "Johor", phone: "07-241 4300", email: "myunussj@ljt.org.my", address: "6-01, Jalan Sri Perkasa 2/1, Taman Tampoi Utama, 81200 Johor Bahru" },
+            { name: "JURUUKUR JAYAMAS", state: "Johor", phone: "07-438 3945", email: "jurukurjayamas@yahoo.com", address: "Jalan Maju 1, Taman Maju, 83000 Batu Pahat" },
+            { name: "JURUKUR TANAHMAS SDN BHD", state: "Johor", phone: "06-950 1155", email: "jjjpjj@yahoo.com", address: "110 (1st Floor, Jln Abdul Rahman, Kampung Baharu, 84000 Muar" },
+            { name: "JURUKUR GENERASI (J) SDN BHD", state: "Johor", phone: "07-550 4888", email: "kswong@generasi.com.my", address: "69-01, Jalan Setia Tropika 1/15, Taman Setia Tropika, 81200 Johor Bahru" },
+            { name: "JURUKUR NILAM", state: "Johor", phone: "06-953 5746", email: "jurukurnilam@yahoo.com", address: "No 15, Tingkat 1, Jalan Dato Haji Kosai, Taman Dato Haji Kosai, 84000 Muar" },
+            { name: "POLARIS GEOLAND SURVEY & CONSULTANT SDN BHD", state: "Johor", phone: "07-207 2378", email: "polaris_survey2010@yahoo.com", address: "G-16-02, Nong Chik Riverside Commercial, Jalan Kolam Ayer 2, Taman Nong Chik, 80100 Johor Bahru" },
+            { name: "JURUKUR MAYA", state: "Johor", phone: "07-657 1688", email: "ukur.maya@gmail.com", address: "388-A, Jalan Perak 1, Taman Bersatu, 81000 Kulai" },
+            { name: "JURUKUR SELATAN AHR SDN BHD", state: "Johor", phone: "07-554 1059", email: "jurukurselatan@gmail.com", address: "7A, Jln Bukit Impian 1, Taman Impian Emas, 81300 Skudai" },
+            { name: "JURUKUR PRIHATIN", state: "Johor", phone: "07-415 2147", email: "mhjmdkasim@gmail.com", address: "Taman Anggerik, 6-1A, Jalan Timun, Tongkang Pechah, 83000 Batu Pahat" },
+            { name: "JURUKUR T&T SDN BHD", state: "Johor", phone: "07-438 9007", email: "info@jurukurtnt.com", address: "13, Jalan Timah Hitam, Kampung Kenangan Dato Onn, 83000 Batu Pahat" },
+            { name: "PERUNDING UKUR ARA", state: "Johor", phone: "07-527 2298", email: "akbar7117@gmail.com", address: "55A, Jalan Uda Utama 3/14, Bandar Uda Utama, 81200 Johor Bahru" },
+            { name: "JURUKUR ECOSURVEY", state: "Johor", phone: "07-220 0938", email: "ngengguan.ne@gmail.com", address: "53, Jalan Tun Abdul Razak Susur 1/1, Wadi Hana, 80300 Johor Bahru" },
+            { name: "HORIZON UKUR CONSULTANT SDN BHD", state: "Johor", phone: "016-797 4532", email: "mohdlatifzainal@gmail.com", address: "135-A, Jln Sentral 24, Taman Nusa Sentral, 79100 Iskandar Puteri" },
+            { name: "MESRA UKUR SDN BHD", state: "Johor", phone: "07-333 9988", email: "general@mesraukur.com.my", address: "20A, Jalan Geronggang, Taman Melodies, 80250 Johor Bahru" },
+            { name: "SO SUN SING SDN BHD", state: "Johor", phone: "07-386 2822", email: "sossng@ljt.org.my", address: "43-03, Jalan Permas 10/2, Bandar Baru Permas Jaya, Masai, 81750 Johor Bahru" },
+            { name: "JURUKUR BAKTI SDN. BHD.", state: "Johor", phone: "07-241 9488", email: "jurukurbakti@gmail.com", address: "37-02, Jalan Titiwangsa 2, Taman Tampoi Indah, 81200 Johor Bahru" },
+            { name: "LEE SWEE SIANG DAN RAKAN-RAKAN", state: "Johor", phone: "07-332 4898", email: "kongkt@ljt.org.my", address: "27-A, Jalan Kuning 1, Taman Pelangi, 80400 Johor Bahru" },
+            { name: "JURUKUR PRIMA", state: "Johor", phone: "06-951 3545", email: "leekokkiat@ljt.org.my", address: "No. 201, Jalan Meriam, 84000 Muar" },
+            { name: "JURUKUR ABADI", state: "Johor", phone: "07-238 7244", email: "jurukur_abadi@yahoo.com", address: "No. 06-01, Jalan Padi Emas 4/5, Pusat Bandar Tampoi, 81200 Johor Bahru" },
+            { name: "JURUKUR TEH SENG HOE", state: "Johor", phone: "07-434 1632", email: "tehsenghoe@ljt.org.my", address: "98, Jln Kluang, Taman Limpoon, 83000 Batu Pahat" },
+            { name: "JURUKUR DAMAI", state: "Johor", phone: "07-357 3878", email: "leetwh@ljt.org.my", address: "No. 73A, Jalan Ros Merah 2/2, Taman Johor Jaya, 81100 Johor Bahru" },
+            { name: "JURUKUR MUHIBBAH", state: "Johor", phone: "07-365 0643", email: "jmuhibbah@ljt.org.my", address: "No. 10-01, Jalan Susur Larkin Perdana 2, Taman Larkin Perdana, 80350 Johor Bahru" },
+            { name: "JURUKUR JASA JAYA SDN BHD", state: "Johor", phone: "07-232 3731", email: "-", address: "No. 28-02 & 30-02, Jalan Dataran Larkin 5, Taman Dataran Larkin, 80350 Johor Bahru" },
+            { name: "JURUKUR TANAHAIR", state: "Johor", phone: "07-520 4053", email: "-", address: "No. 72-02, Jalan Pendidikan 4, Taman Universiti Commercial Centre, 81300 Skudai" },
+            { name: "SAHABAT UKUR CONSULTANTS", state: "Johor", phone: "07-776 4380", email: "sucj2001@yahoo.com", address: "No. 11, Tingkat 1, Jalan 1/13, Taman Sri Kluang, 86000 Kluang" },
+            { name: "JURUKUR MEGAH JAYA (JMJ)", state: "Johor", phone: "07-554 3157", email: "jmjleoweljt@ljt.org.my", address: "No. 5, Jalan Sejahtera 11, Taman Desa Skudai, 81300 Skudai" },
+            { name: "JURUKUR NIZAM ALI", state: "Johor", phone: "07-234 8663", email: "nizamali@ljt.org.my", address: "No. 10-01, Jalan Susur Larkin Perdana 2, Taman Larkin Perdana, 80350 Johor Bahru" },
+            { name: "JURUKUR MAKMUR", state: "Johor", phone: "07-557 9808", email: "jrkmakmur@gmail.com", address: "20-02, Jalan Putra 1, Taman Sri Putra, 81200 Johor Bahru" },
+            { name: "TERAJU UKUR", state: "Johor", phone: "07-554 1684", email: "teraju59@ljt.org.my", address: "37A, Jalan Inang 1, Taman Nesa, 81300 Johor Bahru" },
+            
+            // Data Kedah
+            { name: "UKURARAH CONSULTANTS", state: "Kedah", phone: "04-731 3781", email: "ukurarah@tm.net.my", address: "115, Tingkat 1 & 2, Kompleks Alor Setar, Lebuhraya Darulaman, 05100 Alor Setar" },
+            { name: "PERUNDING UKUR UTARA", state: "Kedah", phone: "04-731 1941", email: "aziddinsamad@yahoo.com", address: "963, Tingkat 1, Bangunan Peruda, Jalan Sultan Badlishah, 05000 Alor Setar" },
+            { name: "JURUKUR PERUNDING SERVICES (AS) SDN BHD", state: "Kedah", phone: "04-731 2604", email: "thuanhooi@gmail.com", address: "145-B & 146-B, Tingkat 2, Kompleks Alor Setar, Lebuhraya Darulaman, 05100 Alor Setar" },
+            { name: "JURUKUR TANJONG", state: "Kedah", phone: "04-423 9769", email: "jtanjong@yahoo.com.my", address: "33, Lorong 50, Taman Petani Jaya, 08000 Sungai Petani" },
+            { name: "JURUUKUR GZ", state: "Kedah", phone: "04-731 9590", email: "juruukurgz@hotmail.com", address: "No. GF179 Susuran Bandar Baru Mergong, Taman Perindustrian Mergong, 05150 Alor Setar" },
+            { name: "JURUKUR PELANGI", state: "Kedah", phone: "04-730 2543", email: "jpelangi65@gmail.com", address: "61, Tingkat Atas, Rumah Kedai, Jalan Gangsa, 05150 Alor Setar" },
+            { name: "DRSJ GEOMATICS", state: "Kedah", phone: "04-421 9218", email: "sjamaludinsa@gmail.com", address: "No. 5, Jalan Petani, Mezzanine Floor, 08000 Sungai Petani" },
+            { name: "RESTU UKUR CONSULTANTS", state: "Kedah", phone: "04-484 3122", email: "tad3838@gmail.com", address: "NO.16, TINGKAT ATAS, Lorong Kancil 1/1, Taman Sang Kancil, 09600 Lunas" },
+            { name: "AXIS SURVEY CONSULTANTS", state: "Kedah", phone: "04-731 9006", email: "mohdrafiei2010@gmail.com", address: "No. 148, Tingkat 1, Kompleks Alor Setar, Lebuhraya Darulaman, 05100 Alor Setar" },
+            { name: "PERUNDING UKUR INSAN", state: "Kedah", phone: "04-771 4190", email: "insan833@gmail.com", address: "No. 236, Tingkat Bawah, Taman Sri Tandop Fasa 2, Jalan Lencong Barat, 05050 Alor Setar" },
+            { name: "MYSURVEY CONSULTANT SDN BHD", state: "Kedah", phone: "04-420 6812", email: "mysurveyhq@gmail.com", address: "135 tkt, 1, Jalan Bukit Puteri 9/6, Bandar Puteri Jaya, 08000 Sungai Petani" },
+            { name: "JURUKUR TERAS (AS) SDN BHD", state: "Kedah", phone: "04-733 2137", email: "ukur.esyam@gmail.com", address: "6, Medan Bendahara, Kampung Tanjong Bendahara, 05300 Alor Setar" },
+            { name: "JURUKUR MUAMMAR SDN BHD", state: "Kedah", phone: "04-444 5555", email: "jurukur.muammar2012@gmail.com", address: "No. A48, Tingkat 1 & 2, Jalan 3A, Cinta Sayang Resort Homes, 08000 Sungai Petani" },
+            { name: "JURUKUR CERIA SDN BHD", state: "Kedah", phone: "04-444 7700", email: "jurukurceria@gmail.com", address: "A63, Tingkat 2, Jalan 3A, Cinta Sayang Resort Homes, 08000 Sungai Petani" },
+            { name: "SABAR UKUR CONSULTANTS SDN BHD", state: "Kedah", phone: "04-441 3649", email: "datoyunusurvey@gmail.com", address: "No. 25, Tingkat 1 & 2, Jalan Tuanku Haminah 1, Taman Tuanku Haminah, 08000 Sungai Petani" },
+            { name: "REALITI UKUR CONSULTANTS", state: "Kedah", phone: "04-495 8272", email: "ramlinor0201@gmail.com", address: "No. 11 (Tingkat Atas), Lebuh Lembah Impiana, Taman Lembah Impiana, 09000 Kulim" },
+            { name: "SR SURVEY CONSULTANT", state: "Kedah", phone: "04-966 5841", email: "srsurveylangkawi@gmail.com", address: "75, Jalan Pandak Mayah 7, Pusat Bandar Kuah, 07000 Kuah" }
+        ];
+        
+        // Ambil elemen
+        const stateFilter = document.getElementById('stateFilter');
+        const searchFilter = document.getElementById('searchFilter');
+        const tableContainer = document.getElementById('tableContainer');
+        const resultsCount = document.getElementById('resultsCount');
+        
+        // Dapatkan semua negeri unik dan sort
+        const uniqueStates = [...new Set(companies.map(c => c.state))].sort();
+        
+        // Isi dropdown negeri
+        uniqueStates.forEach(state => {
+            const option = document.createElement('option');
+            option.value = state;
+            option.textContent = state;
+            stateFilter.appendChild(option);
+        });
+        
+        // Fungsi untuk papar syarikat dalam jadual
+        function displayCompanies(filteredCompanies) {
+            tableContainer.innerHTML = '';
+            
+            if (filteredCompanies.length === 0) {
+                tableContainer.innerHTML = '<div class="no-results">Tiada syarikat ditemui</div>';
+                resultsCount.textContent = 'Tiada hasil';
+                return;
+            }
+            
+            resultsCount.textContent = `Menunjukkan ${filteredCompanies.length} syarikat`;
+            
+            const table = document.createElement('table');
+            
+            // Header jadual
+            const thead = document.createElement('thead');
+            thead.innerHTML = `
+                <tr>
+                    <th>Nama Syarikat</th>
+                    <th>Alamat</th>
+                    <th>Telefon</th>
+                    <th>Email</th>
+                </tr>
+            `;
+            table.appendChild(thead);
+            
+            // Body jadual
+            const tbody = document.createElement('tbody');
+            filteredCompanies.forEach(company => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="company-name">${company.name}</td>
+                    <td>${company.address}</td>
+                    <td>${company.phone}</td>
+                    <td><a href="mailto:${company.email}" class="email-link">${company.email}</a></td>
+                `;
+                tbody.appendChild(row);
+            });
+            table.appendChild(tbody);
+            
+            tableContainer.appendChild(table);
+        }
+        
+        // Fungsi untuk filter
+        function filterCompanies() {
+            const selectedState = stateFilter.value;
+            const searchTerm = searchFilter.value.toLowerCase();
+            
+            const filtered = companies.filter(company => {
+                const matchState = selectedState === '' || company.state === selectedState;
+                const matchSearch = company.name.toLowerCase().includes(searchTerm);
+                return matchState && matchSearch;
+            });
+            
+            displayCompanies(filtered);
+        }
+        
+        // Event listener
+        stateFilter.addEventListener('change', filterCompanies);
+        searchFilter.addEventListener('keyup', filterCompanies);
+        
+        // Papar semua syarikat pada mula
+        displayCompanies(companies);
+    </script>
+</body>
+</html>
